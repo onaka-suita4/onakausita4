@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>パズルタイマー</title>
+<style>
+body{
+  font-family: sans-serif;
+  background:#f3f3f3;
+  text-align:center;
+}
+.container{
+  margin:30px auto;
+  width:80%;
+  max-width:600px;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+#timer{
+  font-size:40px;
+  margin:20px;
+}
+#puzzle{
+  display:grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap:5px;
+  margin:20px auto;
+  width:100%;
+  max-width:500px;
+}
+.piece{
+  background:#ddd;
+  border-radius:6px;
+  font-size:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:70px;
+  opacity:0.2;
+  transition:.5s;
+}
+.active{
+  opacity:1;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>🧩 動物パズル集中タイマー</h2>
+
+  <div>
+    集中時間（分）：
+    <input type="number" id="totalMin" value="90" min="5" step="5">
+    <button id="setBtn">時間を決定</button>
+  </div>
+
+  <div id="timer">00:00</div>
+
+  <div id="puzzle"></div>
+
+  <button id="start">START</button>
+  <button id="stop">STOP</button>
+  <button id="reset">RESET</button>
+</div>
+
+<script>
+const timer = document.getElementById("timer");
+const puzzle = document.getElementById("puzzle");
+const startBtn = document.getElementById("start");
+const stopBtn = document.getElementById("stop");
+const resetBtn = document.getElementById("reset");
+const setBtn = document.getElementById("setBtn");
+const totalMinInput = document.getElementById("totalMin");
+
+let totalSeconds = 90 * 60;
+let remaining = totalSeconds;
+let interval;
+let pieces = [];
+
+const animals = ["🐶","🐱","🐼","🦁","🐯","🐰","🐻","🐸","🐨","🐷"];
+
+function createPuzzle(){
+  puzzle.innerHTML = "";
+  pieces = [];
+  let pieceCount = Math.ceil(totalSeconds / (5*60));
+
+  for(let i=0;i<pieceCount;i++){
+    const d = document.createElement("div");
+    d.className = "piece";
+    d.textContent = animals[Math.floor(Math.random()*animals.length)];
+    puzzle.appendChild(d);
+    pieces.push(d);
+  }
+}
+
+function updateDisplay(){
+  let m = Math.floor(remaining/60);
+  let s = remaining%60;
+  timer.textContent =
+    String(m).padStart(2,"0")+":"+
+    String(s).padStart(2,"0");
+}
+
+function updatePuzzle(){
+  let elapsed = totalSeconds - remaining;
+  let step = Math.floor(elapsed / (5*60));
+
+  for(let i=0;i<pieces.length;i++){
+    if(i <= step){
+      pieces[i].classList.add("active");
+    }
+  }
+}
+
+startBtn.onclick = () => {
+  clearInterval(interval);
+  interval = setInterval(()=>{
+    if(remaining > 0){
+      remaining--;
+      updateDisplay();
+      updatePuzzle();
+    }else{
+      clearInterval(interval);
+    }
+  },1000);
+};
+
+stopBtn.onclick = () => clearInterval(interval);
+
+resetBtn.onclick = () => {
+  clearInterval(interval);
+  remaining = totalSeconds;
+  updateDisplay();
+  createPuzzle();
+};
+
+setBtn.onclick = () => {
+  let m = Number(totalMinInput.value);
+  if(m < 5) m = 5;
+  totalSeconds = m * 60;
+  remaining = totalSeconds;
+  updateDisplay();
+  createPuzzle();
+};
+
+createPuzzle();
+updateDisplay();
+</script>
+</body>
+</html>
